@@ -9,6 +9,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app import __version__
+from app.ai.router import router as ai_router
+from app.analytics.router import router as analytics_router
+from app.audit.router import router as audit_router
 from app.auth.router import router as auth_router
 from app.core.config import get_settings
 from app.core.database import check_database_ready
@@ -20,6 +23,15 @@ from app.core.logging import (
     organisation_id_ctx,
     request_id_ctx,
 )
+from app.graph.router import router as graph_router
+from app.ingestion.router import router as sync_router
+from app.integrations.router import router as integrations_router
+from app.organisations.router import router as org_router
+from app.processing.router import router as data_router
+from app.quality.router import router as quality_router
+from app.security.router import router as security_router
+from app.teams.router import router as teams_router
+from app.users.router import router as users_router
 
 logger = get_logger(__name__)
 
@@ -111,6 +123,18 @@ def create_app() -> FastAPI:
         )
 
     app.include_router(auth_router)
+    app.include_router(org_router)
+    app.include_router(teams_router)
+    app.include_router(users_router)
+    app.include_router(integrations_router)
+    app.include_router(sync_router)
+    app.include_router(data_router)
+    app.include_router(analytics_router)
+    app.include_router(graph_router)
+    app.include_router(quality_router)
+    app.include_router(ai_router)
+    app.include_router(audit_router)
+    app.include_router(security_router)
     return app
 
 
