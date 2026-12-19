@@ -22,7 +22,9 @@ def test_production_rejects_dev_auth() -> None:
 def test_production_rejects_insecure_cookie_and_weak_secret() -> None:
     with pytest.raises(ValidationError, match="SESSION_COOKIE_SECURE"):
         Settings(
+            _env_file=None,
             nexus_env="production",
+            enable_dev_auth=False,
             session_cookie_secure=False,
             session_secret="a" * 40,
             credential_encryption_key=Fernet.generate_key().decode(),
@@ -30,7 +32,9 @@ def test_production_rejects_insecure_cookie_and_weak_secret() -> None:
 
     with pytest.raises(ValidationError, match="SESSION_SECRET"):
         Settings(
+            _env_file=None,
             nexus_env="staging",
+            enable_dev_auth=False,
             session_cookie_secure=True,
             session_secret="short-secret",
             credential_encryption_key=Fernet.generate_key().decode(),
@@ -40,6 +44,7 @@ def test_production_rejects_insecure_cookie_and_weak_secret() -> None:
 @pytest.mark.unit
 def test_production_valid_config_passes() -> None:
     s = Settings(
+        _env_file=None,
         nexus_env="production",
         enable_dev_auth=False,
         session_cookie_secure=True,
