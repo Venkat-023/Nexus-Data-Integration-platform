@@ -2,7 +2,7 @@ import React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
-import { StateBox, StatusBadge } from "../components/ui";
+import { PageHeader, StateBox, StatusBadge } from "../components/ui";
 
 interface JobItem {
   id: string;
@@ -35,41 +35,44 @@ export const PipelineMonitorPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold text-white">Pipeline Monitor (Operations Centre)</h1>
-        <p className="text-xs text-slate-400">Live sync execution history, retry counts, errors, and failed-job replay.</p>
-      </div>
+      <PageHeader
+        eyebrow="Operations"
+        title="Pipeline Monitor"
+        subtitle="Live sync execution history, retry counts, errors, and failed-job replay."
+      />
 
       <StateBox loading={isLoading} error={error as Error | null} empty={(data?.items.length ?? 0) === 0}>
-        <div className="rounded-xl border border-border bg-surface overflow-x-auto">
+        <div className="warm-table-wrap">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-border text-slate-400 uppercase tracking-wider">
+            <thead className="border-b border-border bg-surface-elevated/60 text-ink-muted uppercase tracking-wider">
               <tr>
-                <th className="px-4 py-3">Provider</th>
-                <th className="px-4 py-3">Trigger</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Records</th>
-                <th className="px-4 py-3">Retries</th>
-                <th className="px-4 py-3">Error / Action</th>
+                <th className="px-4 py-3 font-medium">Provider</th>
+                <th className="px-4 py-3 font-medium">Trigger</th>
+                <th className="px-4 py-3 font-medium">Status</th>
+                <th className="px-4 py-3 font-medium">Records</th>
+                <th className="px-4 py-3 font-medium">Retries</th>
+                <th className="px-4 py-3 font-medium">Error / Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {data?.items.map((j) => (
-                <tr key={j.id}>
-                  <td className="px-4 py-3 capitalize text-white">{j.provider} · {j.connection_name}</td>
-                  <td className="px-4 py-3 font-mono text-slate-400">{j.trigger_type}</td>
+                <tr key={j.id} className="hover:bg-surface-elevated/40">
+                  <td className="px-4 py-3 capitalize font-medium text-ink">
+                    {j.provider} · {j.connection_name}
+                  </td>
+                  <td className="px-4 py-3 font-mono text-ink-muted">{j.trigger_type}</td>
                   <td className="px-4 py-3"><StatusBadge status={j.status} /></td>
-                  <td className="px-4 py-3 text-slate-300 font-mono">
+                  <td className="px-4 py-3 text-ink-soft font-mono">
                     {j.records_fetched} fetched / {j.records_inserted} new / {j.records_failed} err
                   </td>
-                  <td className="px-4 py-3 font-mono text-slate-400">{j.retry_count}</td>
+                  <td className="px-4 py-3 font-mono text-ink-muted">{j.retry_count}</td>
                   <td className="px-4 py-3 flex items-center gap-2">
-                    <span className="text-rose-400 truncate max-w-[200px]">{j.error_summary ?? "—"}</span>
+                    <span className="text-clay truncate max-w-[200px]">{j.error_summary ?? "—"}</span>
                     {isAdmin && (j.status === "FAILED" || j.status === "PARTIAL") && (
                       <button
                         type="button"
                         onClick={() => replayMutation.mutate(j.id)}
-                        className="rounded border border-accent-blue/40 text-blue-300 px-2 py-0.5 text-[11px]"
+                        className="rounded-lg border border-terracotta/40 bg-terracotta-soft text-terracotta-deep font-medium px-2.5 py-0.5 text-[11px]"
                       >
                         Replay
                       </button>

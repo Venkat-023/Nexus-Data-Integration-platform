@@ -3,7 +3,55 @@
 @tailwind utilities;
 
 @layer base {
+  html,
   body {
-    @apply bg-canvas text-slate-100 font-sans;
+    @apply bg-canvas text-ink font-sans;
   }
+
+  body {
+    background-image:
+      radial-gradient(at 10% 8%, rgba(194, 106, 74, 0.08) 0px, transparent 48%),
+      radial-gradient(at 92% 4%, rgba(77, 124, 107, 0.08) 0px, transparent 42%),
+      radial-gradient(at 55% 96%, rgba(201, 138, 46, 0.06) 0px, transparent 45%);
+    background-attachment: fixed;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #CFC3B0 transparent;
+  }
+}
+
+@layer utilities {
+  .warm-card {
+    @apply rounded-2xl border border-border bg-surface/95 shadow-soft backdrop-blur-sm;
+  }
+  .warm-input {
+    @apply rounded-xl border border-border bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-terracotta/25 focus:border-terracotta transition;
+  }
+  .warm-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-terracotta hover:bg-terracotta-deep text-white font-medium text-sm px-4 py-2.5 shadow-sm transition-all duration-150 active:scale-[0.99] disabled:opacity-60;
+  }
+  .warm-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface hover:bg-surface-elevated text-ink font-medium text-sm px-4 py-2 transition-all duration-150;
+  }
+  .warm-table-wrap {
+    @apply warm-card overflow-x-auto;
+  }
+}
+
+/* Warm theme polish for React Flow controls */
+.react-flow__controls {
+  border: 1px solid #e3dacb !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: 0 8px 20px -10px rgba(34, 31, 26, 0.14) !important;
+}
+.react-flow__controls-button {
+  background: #fffcf7 !important;
+  border-bottom: 1px solid #e3dacb !important;
+  color: #5c5449 !important;
+}
+.react-flow__controls-button:hover {
+  background: #f2ece1 !important;
 }

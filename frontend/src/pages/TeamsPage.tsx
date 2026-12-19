@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
-import { StateBox } from "../components/ui";
+import { PageHeader, StateBox } from "../components/ui";
 
 interface TeamItem {
   id: string;
@@ -39,10 +39,11 @@ export const TeamsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold text-white">Team Management</h1>
-        <p className="text-xs text-slate-400">Multi-team structure inside your active organisation.</p>
-      </div>
+      <PageHeader
+        eyebrow="Organisation"
+        title="Team Management"
+        subtitle="Multi-team structure inside your active organisation."
+      />
 
       {isAdmin && (
         <form
@@ -50,10 +51,10 @@ export const TeamsPage: React.FC = () => {
             e.preventDefault();
             createMutation.mutate();
           }}
-          className="rounded-xl border border-border bg-surface p-4 flex flex-wrap gap-3 items-end"
+          className="warm-card p-4 flex flex-wrap gap-3 items-end"
         >
           <div>
-            <label className="text-[11px] text-slate-400 block mb-1">Team Name</label>
+            <label className="text-[11px] font-medium text-ink-muted block mb-1">Team Name</label>
             <input
               value={name}
               onChange={(e) => {
@@ -61,25 +62,21 @@ export const TeamsPage: React.FC = () => {
                 setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""));
               }}
               placeholder="Platform Engineering"
-              className="rounded-lg bg-surface-elevated border border-border px-3 py-1.5 text-sm text-white"
+              className="warm-input"
               required
             />
           </div>
           <div>
-            <label className="text-[11px] text-slate-400 block mb-1">Slug</label>
+            <label className="text-[11px] font-medium text-ink-muted block mb-1">Slug</label>
             <input
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
               placeholder="platform-engineering"
-              className="rounded-lg bg-surface-elevated border border-border px-3 py-1.5 text-sm font-mono text-white"
+              className="warm-input font-mono"
               required
             />
           </div>
-          <button
-            type="submit"
-            disabled={createMutation.isPending}
-            className="rounded-lg bg-accent-blue hover:bg-blue-500 text-white text-xs font-medium px-4 py-2"
-          >
+          <button type="submit" disabled={createMutation.isPending} className="warm-btn-primary py-2">
             Create Team
           </button>
         </form>
@@ -88,13 +85,15 @@ export const TeamsPage: React.FC = () => {
       <StateBox loading={isLoading} error={error as Error | null} empty={(data?.items.length ?? 0) === 0}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {data?.items.map((t) => (
-            <div key={t.id} className="rounded-xl border border-border bg-surface p-4">
-              <div className="flex items-center justify-between">
-                <div className="font-medium text-white text-sm">{t.name}</div>
-                <span className="text-xs font-mono text-slate-400">{t.member_count} members</span>
+            <div key={t.id} className="warm-card p-5 hover:-translate-y-0.5 transition-all">
+              <div className="flex items-center justify-between gap-2">
+                <div className="font-semibold text-ink text-sm">{t.name}</div>
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-sage-soft text-sage-deep">
+                  {t.member_count} members
+                </span>
               </div>
-              <div className="text-[11px] font-mono text-slate-500 mt-1">{t.slug}</div>
-              {t.description && <p className="text-xs text-slate-400 mt-2">{t.description}</p>}
+              <div className="text-[11px] font-mono text-ink-muted mt-1">{t.slug}</div>
+              {t.description && <p className="text-xs text-ink-soft mt-2.5">{t.description}</p>}
             </div>
           ))}
         </div>

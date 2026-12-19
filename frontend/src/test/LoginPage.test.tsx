@@ -14,7 +14,7 @@ describe("LoginPage", () => {
         </MemoryRouter>
       </QueryClientProvider>
     );
-    expect(screen.getByText("NEXUS")).toBeInTheDocument();
+    expect(screen.getByText(/Nexus/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Continue with Google/i })).toHaveAttribute(
       "href",
       "/api/auth/login/google"

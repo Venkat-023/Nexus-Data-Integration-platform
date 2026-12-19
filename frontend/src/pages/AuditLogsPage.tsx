@@ -1,7 +1,7 @@
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "../api/client";
-import { StateBox, StatusBadge } from "../components/ui";
+import { PageHeader, StateBox, StatusBadge } from "../components/ui";
 
 export const AuditLogsPage: React.FC = () => {
   const { data, isLoading, error } = useQuery<{ items: Array<Record<string, unknown>> }>({
@@ -11,27 +11,30 @@ export const AuditLogsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold text-white">Audit Logs</h1>
-        <p className="text-xs text-slate-400">Immutable append-only security and administrative trail.</p>
-      </div>
+      <PageHeader
+        eyebrow="Governance"
+        title="Audit Logs"
+        subtitle="Immutable append-only security and administrative trail."
+      />
       <StateBox loading={isLoading} error={error as Error | null} empty={(data?.items.length ?? 0) === 0}>
-        <div className="rounded-xl border border-border bg-surface overflow-x-auto">
+        <div className="warm-table-wrap">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-border text-slate-400 uppercase">
+            <thead className="border-b border-border bg-surface-elevated/60 text-ink-muted uppercase tracking-wider">
               <tr>
-                <th className="px-4 py-3">Timestamp</th>
-                <th className="px-4 py-3">Action</th>
-                <th className="px-4 py-3">Resource</th>
-                <th className="px-4 py-3">Outcome</th>
+                <th className="px-4 py-3 font-medium">Timestamp</th>
+                <th className="px-4 py-3 font-medium">Action</th>
+                <th className="px-4 py-3 font-medium">Resource</th>
+                <th className="px-4 py-3 font-medium">Outcome</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {data?.items.map((a) => (
-                <tr key={String(a.id)}>
-                  <td className="px-4 py-3 font-mono text-slate-400">{new Date(String(a.created_at)).toLocaleString()}</td>
-                  <td className="px-4 py-3 font-mono text-white">{String(a.action)}</td>
-                  <td className="px-4 py-3 text-slate-300">{String(a.resource_type)}</td>
+                <tr key={String(a.id)} className="hover:bg-surface-elevated/40">
+                  <td className="px-4 py-3 font-mono text-ink-muted">
+                    {new Date(String(a.created_at)).toLocaleString()}
+                  </td>
+                  <td className="px-4 py-3 font-mono font-medium text-ink">{String(a.action)}</td>
+                  <td className="px-4 py-3 text-ink-soft">{String(a.resource_type)}</td>
                   <td className="px-4 py-3"><StatusBadge status={String(a.outcome)} /></td>
                 </tr>
               ))}

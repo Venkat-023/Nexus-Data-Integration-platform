@@ -2,7 +2,7 @@ import React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
-import { StateBox, StatusBadge } from "../components/ui";
+import { PageHeader, StateBox, StatusBadge } from "../components/ui";
 
 interface IntegrationItem {
   id: string;
@@ -37,25 +37,22 @@ export const IntegrationsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold text-white">Integrations Centre</h1>
-          <p className="text-xs text-slate-400">OAuth connections with encrypted credentials (tokens are never exposed).</p>
-        </div>
-        {isAdmin && (
-          <div className="flex gap-2">
-            {["github", "jira", "slack"].map((p) => (
-              <a
-                key={p}
-                href={`/api/integrations/${p}/connect`}
-                className="rounded-lg border border-border bg-surface-elevated hover:bg-slate-800 px-3 py-1.5 text-xs font-medium capitalize text-white"
-              >
-                Connect {p}
-              </a>
-            ))}
-          </div>
-        )}
-      </div>
+      <PageHeader
+        eyebrow="Connectors"
+        title="Integrations Centre"
+        subtitle="OAuth provider connections with Fernet-encrypted credentials (access tokens are never exposed)."
+        actions={
+          isAdmin ? (
+            <>
+              {["github", "jira", "slack"].map((p) => (
+                <a key={p} href={`/api/integrations/${p}/connect`} className="warm-btn-secondary capitalize text-xs">
+                  Connect {p}
+                </a>
+              ))}
+            </>
+          ) : undefined
+        }
+      />
 
       <StateBox
         loading={isLoading}
@@ -65,35 +62,37 @@ export const IntegrationsPage: React.FC = () => {
       >
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {data?.items.map((conn) => (
-            <div key={conn.id} className="rounded-xl border border-border bg-surface p-5 space-y-3">
-              <div className="flex items-center justify-between">
+            <div key={conn.id} className="warm-card p-5 space-y-3">
+              <div className="flex items-start justify-between gap-2">
                 <div>
-                  <div className="font-semibold text-white capitalize">{conn.provider}</div>
-                  <div className="text-xs text-slate-400">{conn.display_name}</div>
+                  <div className="font-semibold text-ink capitalize text-base">{conn.provider}</div>
+                  <div className="text-xs text-ink-soft">{conn.display_name}</div>
                 </div>
                 <StatusBadge status={conn.status} />
               </div>
-              <div className="text-xs text-slate-400 space-y-1">
+              <div className="text-xs text-ink-soft space-y-1">
                 <div>Schedule: Every {conn.sync_interval_minutes} min</div>
                 <div>Last sync: {conn.last_synced_at ? new Date(conn.last_synced_at).toLocaleString() : "Never"}</div>
                 {conn.granted_scopes.length > 0 && (
-                  <div className="font-mono text-[10px] text-slate-500">Scopes: {conn.granted_scopes.join(", ")}</div>
+                  <div className="font-mono text-[10px] text-ink-muted">
+                    Scopes: {conn.granted_scopes.join(", ")}
+                  </div>
                 )}
-                {conn.last_error && <div className="text-rose-400 text-[11px]">{conn.last_error}</div>}
+                {conn.last_error && <div className="text-clay text-[11px]">{conn.last_error}</div>}
               </div>
               {isAdmin && conn.status !== "DISCONNECTED" && (
-                <div className="flex gap-2 pt-2 border-t border-border">
+                <div className="flex gap-2 pt-3 border-t border-border">
                   <button
                     type="button"
                     onClick={() => syncMutation.mutate(conn.id)}
-                    className="flex-1 rounded-lg bg-accent-blue hover:bg-blue-500 text-white text-xs py-1.5"
+                    className="warm-btn-primary flex-1 text-xs py-1.5"
                   >
                     Sync Now
                   </button>
                   <button
                     type="button"
                     onClick={() => disconnectMutation.mutate(conn.id)}
-                    className="rounded-lg border border-rose-500/40 text-rose-300 hover:bg-rose-500/10 text-xs px-3 py-1.5"
+                    className="rounded-xl border border-clay/30 text-clay hover:bg-clay-soft text-xs font-medium px-3 py-1.5 transition"
                   >
                     Disconnect
                   </button>
