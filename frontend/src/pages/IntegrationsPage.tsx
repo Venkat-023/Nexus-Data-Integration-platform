@@ -1,7 +1,9 @@
 import React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { RefreshCw } from "lucide-react";
 import { apiFetch } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
+import { LivePulse } from "../components/motion";
 import { PageHeader, StateBox, StatusBadge } from "../components/ui";
 
 interface IntegrationItem {
@@ -40,7 +42,7 @@ export const IntegrationsPage: React.FC = () => {
       <PageHeader
         eyebrow="Connectors"
         title="Integrations Centre"
-        subtitle="OAuth provider connections with Fernet-encrypted credentials (access tokens are never exposed)."
+        subtitle="Minimal-scope OAuth connections with Fernet-encrypted credentials (access tokens are never exposed)."
         actions={
           isAdmin ? (
             <>
@@ -61,32 +63,56 @@ export const IntegrationsPage: React.FC = () => {
         emptyMessage="No external providers connected yet."
       >
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {data?.items.map((conn) => (
-            <div key={conn.id} className="warm-card p-5 space-y-3">
+          {data?.items.map((conn, idx) => (
+            <div
+              key={conn.id}
+              className={`warm-card p-5 space-y-4 animate-fade-up stagger-${Math.min(idx + 1, 6)} hover:-translate-y-0.5 hover:shadow-float transition-all`}
+            >
               <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="font-semibold text-ink capitalize text-base">{conn.provider}</div>
-                  <div className="text-xs text-ink-soft">{conn.display_name}</div>
+                <div className="flex items-center gap-2.5">
+                  {conn.status === "CONNECTED" && <LivePulse />}
+                  <div>
+                    <div className="font-semibold text-ink capitalize text-base">{conn.provider}</div>
+                    <div className="text-xs text-ink-soft">{conn.display_name}</div>
+                  </div>
                 </div>
                 <StatusBadge status={conn.status} />
               </div>
-              <div className="text-xs text-ink-soft space-y-1">
-                <div>Schedule: Every {conn.sync_interval_minutes} min</div>
-                <div>Last sync: {conn.last_synced_at ? new Date(conn.last_synced_at).toLocaleString() : "Never"}</div>
+              <div className="text-xs text-ink-soft space-y-1.5">
+                <div className="flex justify-between">
+                  <span className="text-ink-muted">Schedule</span>
+                  <span className="font-mono">Every {conn.sync_interval_minutes} min</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-ink-muted">Last Sync</span>
+                  <span className="font-mono text-[11px]">
+                    {conn.last_synced_at ? new Date(conn.last_synced_at).toLocaleTimeString() : "Never"}
+                  </span>
+                </div>
                 {conn.granted_scopes.length > 0 && (
-                  <div className="font-mono text-[10px] text-ink-muted">
-                    Scopes: {conn.granted_scopes.join(", ")}
+                  <div className="flex flex-wrap gap-1 pt-1">
+                    {conn.granted_scopes.map((s) => (
+                      <span key={s} className="rounded-md bg-surface-elevated border border-border px-1.5 py-0.5 font-mono text-[10px] text-ink-muted">
+                        {s}
+                      </span>
+                    ))}
                   </div>
                 )}
-                {conn.last_error && <div className="text-clay text-[11px]">{conn.last_error}</div>}
+                {conn.last_error && (
+                  <div className="text-clay bg-clay-soft border border-clay/25 rounded-lg p-2 text-[11px]">
+                    {conn.last_error}
+                  </div>
+                )}
               </div>
               {isAdmin && conn.status !== "DISCONNECTED" && (
                 <div className="flex gap-2 pt-3 border-t border-border">
                   <button
                     type="button"
+                    disabled={syncMutation.isPending}
                     onClick={() => syncMutation.mutate(conn.id)}
                     className="warm-btn-primary flex-1 text-xs py-1.5"
                   >
+                    <RefreshCw className={`h-3.5 w-3.5 ${syncMutation.isPending ? "animate-spin" : ""}`} />
                     Sync Now
                   </button>
                   <button

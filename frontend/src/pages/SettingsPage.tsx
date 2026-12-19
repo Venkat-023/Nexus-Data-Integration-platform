@@ -20,6 +20,8 @@ export const SettingsPage: React.FC = () => {
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["settings"] }),
   });
 
+  const settingsEntries = Object.entries(data?.settings ?? {});
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -28,10 +30,22 @@ export const SettingsPage: React.FC = () => {
         subtitle="Sync defaults, raw retention policy, and Data Trust alerting thresholds."
       />
       <StateBox loading={isLoading} error={error as Error | null}>
-        <div className="warm-card p-6 space-y-4 max-w-xl">
-          <pre className="text-xs font-mono text-ink-soft bg-surface-elevated border border-border rounded-xl p-4">
-            {JSON.stringify(data?.settings ?? {}, null, 2)}
-          </pre>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {settingsEntries.map(([key, value], idx) => (
+            <div
+              key={key}
+              className={`warm-card p-5 animate-fade-up stagger-${Math.min(idx + 1, 6)} hover:-translate-y-0.5 transition-all`}
+            >
+              <div className="text-[11px] font-medium uppercase tracking-[0.1em] text-ink-muted">
+                {key.replace(/_/g, " ")}
+              </div>
+              <div className="mt-2 font-serif text-3xl text-ink">{String(value)}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="warm-card p-6 max-w-xl animate-fade-up stagger-3">
+          <h2 className="text-sm font-semibold text-ink mb-3">Update Quality Alert Threshold</h2>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -41,7 +55,7 @@ export const SettingsPage: React.FC = () => {
           >
             <div className="flex-1">
               <label className="text-xs font-medium text-ink-soft block mb-1">
-                Quality Alert Threshold (1–99)
+                Alert Threshold (1–99)
               </label>
               <input
                 type="number"
@@ -54,8 +68,8 @@ export const SettingsPage: React.FC = () => {
                 required
               />
             </div>
-            <button type="submit" className="warm-btn-primary py-2">
-              Save
+            <button type="submit" disabled={saveMutation.isPending} className="warm-btn-primary py-2">
+              Save Changes
             </button>
           </form>
         </div>

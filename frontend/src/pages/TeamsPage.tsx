@@ -51,7 +51,7 @@ export const TeamsPage: React.FC = () => {
             e.preventDefault();
             createMutation.mutate();
           }}
-          className="warm-card p-4 flex flex-wrap gap-3 items-end"
+          className="warm-card p-4 flex flex-wrap gap-3 items-end animate-fade-up"
         >
           <div>
             <label className="text-[11px] font-medium text-ink-muted block mb-1">Team Name</label>
@@ -84,15 +84,21 @@ export const TeamsPage: React.FC = () => {
 
       <StateBox loading={isLoading} error={error as Error | null} empty={(data?.items.length ?? 0) === 0}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {data?.items.map((t) => (
-            <div key={t.id} className="warm-card p-5 hover:-translate-y-0.5 transition-all">
-              <div className="flex items-center justify-between gap-2">
-                <div className="font-semibold text-ink text-sm">{t.name}</div>
-                <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-sage-soft text-sage-deep">
+          {data?.items.map((t, idx) => (
+            <div
+              key={t.id}
+              className={`warm-card p-5 animate-fade-up stagger-${Math.min(idx + 1, 6)} hover:-translate-y-0.5 hover:shadow-float transition-all`}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="h-9 w-9 rounded-xl bg-terracotta-soft text-terracotta-deep font-serif text-lg flex items-center justify-center">
+                  {t.name.slice(0, 1).toUpperCase()}
+                </div>
+                <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-sage-soft text-sage-deep border border-sage/20">
                   {t.member_count} members
                 </span>
               </div>
-              <div className="text-[11px] font-mono text-ink-muted mt-1">{t.slug}</div>
+              <div className="font-semibold text-ink text-sm mt-3">{t.name}</div>
+              <div className="text-[11px] font-mono text-ink-muted mt-0.5">{t.slug}</div>
               {t.description && <p className="text-xs text-ink-soft mt-2.5">{t.description}</p>}
             </div>
           ))}
