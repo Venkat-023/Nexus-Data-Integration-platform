@@ -68,6 +68,22 @@ def _clear_auth_cookies(response: Response, settings: Settings) -> None:
     response.delete_cookie(key=settings.csrf_cookie_name, path="/")
 
 
+@router.get("/config")
+def get_auth_config(settings: Settings = Depends(get_settings)) -> dict[str, bool]:
+    """Expose non-sensitive auth provider availability flags for the login screen."""
+    return {
+        "google_enabled": bool(settings.google_client_id and settings.google_client_secret),
+        "entra_enabled": bool(
+            settings.entra_tenant_id
+            and settings.entra_client_id
+            and settings.entra_client_secret
+        ),
+        "dev_auth_enabled": bool(
+            settings.enable_dev_auth and settings.nexus_env in {"development", "test"}
+        ),
+    }
+
+
 @router.get("/login/{provider}")
 def initiate_oauth_login(
     provider: str,
