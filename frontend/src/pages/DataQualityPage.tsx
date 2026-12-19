@@ -2,6 +2,7 @@ import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "../api/client";
 import { TrustRing } from "../components/motion";
+import { Tilt3DCard } from "../components/Tilt3DCard";
 import { PageHeader, StateBox, StatusBadge } from "../components/ui";
 
 interface QualityOverview {
@@ -48,22 +49,25 @@ export const DataQualityPage: React.FC = () => {
         {data && (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="warm-card p-5 flex flex-col items-center justify-center animate-fade-up stagger-1">
-                <TrustRing score={data.overall_trust_score} size={126} label="Overall" />
-                <div className="text-xs font-medium text-ink-soft mt-2">Organisation Average</div>
-              </div>
-              {data.providers.map((p, idx) => (
-                <div
-                  key={p.provider_connection_id}
-                  className={`warm-card p-5 flex flex-col items-center justify-center animate-fade-up stagger-${Math.min(idx + 2, 6)}`}
-                >
-                  <TrustRing
-                    score={p.metric ? p.metric.trust_score : null}
-                    size={116}
-                    label={p.provider.toUpperCase()}
-                  />
-                  <div className="text-xs font-medium text-ink-soft mt-2">{p.display_name}</div>
+              <Tilt3DCard className="rounded-2xl">
+                <div className="warm-card p-5 h-full flex flex-col items-center justify-center animate-fade-up stagger-1">
+                  <TrustRing score={data.overall_trust_score} size={126} label="Overall" />
+                  <div className="text-xs font-medium text-ink-soft mt-2">Organisation Average</div>
                 </div>
+              </Tilt3DCard>
+              {data.providers.map((p, idx) => (
+                <Tilt3DCard key={p.provider_connection_id} className="rounded-2xl">
+                  <div
+                    className={`warm-card p-5 h-full flex flex-col items-center justify-center animate-fade-up stagger-${Math.min(idx + 2, 6)}`}
+                  >
+                    <TrustRing
+                      score={p.metric ? p.metric.trust_score : null}
+                      size={116}
+                      label={p.provider.toUpperCase()}
+                    />
+                    <div className="text-xs font-medium text-ink-soft mt-2">{p.display_name}</div>
+                  </div>
+                </Tilt3DCard>
               ))}
             </div>
 

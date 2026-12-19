@@ -13,6 +13,8 @@ import {
 } from "recharts";
 import { apiFetch } from "../api/client";
 import { CountUp, KnowledgeJourney, LivePulse, TrustRing } from "../components/motion";
+import { OrbitalHub3D } from "../components/OrbitalHub3D";
+import { Tilt3DCard } from "../components/Tilt3DCard";
 import { PageHeader, StateBox, StatusBadge } from "../components/ui";
 
 interface OverviewResponse {
@@ -130,22 +132,33 @@ export const DashboardPage: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-              <div className="lg:col-span-5 warm-card p-6 animate-fade-up stagger-3 flex flex-col items-center justify-center text-center">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted mb-4">
-                  Composite Data Trust
+              <Tilt3DCard className="lg:col-span-4 rounded-2xl">
+                <div className="warm-card p-6 h-full animate-fade-up stagger-3 flex flex-col items-center justify-center text-center">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted mb-3">
+                    Composite Data Trust
+                  </div>
+                  <TrustRing score={data.kpis.trust_score} size={146} label="Trust" />
+                  <p className="text-[11px] font-mono text-ink-muted mt-3">
+                    0.30F + 0.25C + 0.25V + 0.20U
+                  </p>
                 </div>
-                <TrustRing score={data.kpis.trust_score} size={156} label="Trust" />
-                <p className="text-xs font-mono text-ink-muted mt-4">
-                  0.30F + 0.25C + 0.25V + 0.20U
-                </p>
-              </div>
+              </Tilt3DCard>
 
-              <div className="lg:col-span-7 warm-card p-6 animate-fade-up stagger-4">
+              <Tilt3DCard className="lg:col-span-4 rounded-2xl">
+                <div className="warm-card p-5 h-full animate-fade-up stagger-4 flex flex-col items-center justify-center">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted mb-1">
+                    3D Signal Topology
+                  </div>
+                  <OrbitalHub3D compact />
+                </div>
+              </Tilt3DCard>
+
+              <div className="lg:col-span-4 warm-card p-6 animate-fade-up stagger-5">
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-sm font-semibold text-ink">Activity by Provider</h2>
-                  <span className="text-[11px] font-mono text-ink-muted">Live SQL aggregation</span>
+                  <span className="text-[11px] font-mono text-ink-muted">Live SQL</span>
                 </div>
-                <div className="h-60">
+                <div className="h-52">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={data.activity_by_provider}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E3DACB" vertical={false} />
@@ -159,7 +172,7 @@ export const DashboardPage: React.FC = () => {
                           color: "#221F1A",
                         }}
                       />
-                      <Bar dataKey="count" radius={[8, 8, 0, 0]} maxBarSize={64}>
+                      <Bar dataKey="count" radius={[8, 8, 0, 0]} maxBarSize={52}>
                         {data.activity_by_provider.map((entry) => (
                           <Cell
                             key={entry.provider}

@@ -4,6 +4,7 @@ import { RefreshCw } from "lucide-react";
 import { apiFetch } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import { LivePulse } from "../components/motion";
+import { Tilt3DCard } from "../components/Tilt3DCard";
 import { PageHeader, StateBox, StatusBadge } from "../components/ui";
 
 interface IntegrationItem {
@@ -64,10 +65,10 @@ export const IntegrationsPage: React.FC = () => {
       >
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {data?.items.map((conn, idx) => (
-            <div
-              key={conn.id}
-              className={`warm-card p-5 space-y-4 animate-fade-up stagger-${Math.min(idx + 1, 6)} hover:-translate-y-0.5 hover:shadow-float transition-all`}
-            >
+            <Tilt3DCard key={conn.id} className="rounded-2xl">
+              <div
+                className={`warm-card p-5 h-full space-y-4 animate-fade-up stagger-${Math.min(idx + 1, 6)}`}
+              >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2.5">
                   {conn.status === "CONNECTED" && <LivePulse />}
@@ -124,7 +125,8 @@ export const IntegrationsPage: React.FC = () => {
                   </button>
                 </div>
               )}
-            </div>
+              </div>
+            </Tilt3DCard>
           ))}
         </div>
       </StateBox>

@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, ArrowUpRight, GitBranch, Layers, ShieldCheck, Sparkles, Terminal } from "lucide-react";
+import { ArrowUpRight, GitBranch, Layers, ShieldCheck, Sparkles, Terminal } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { apiFetch } from "../api/client";
 import { LivePulse } from "../components/motion";
+import { OrbitalHub3D } from "../components/OrbitalHub3D";
 
 interface AuthConfig {
   google_enabled: boolean;
@@ -89,24 +90,9 @@ export const LoginPage: React.FC = () => {
               scoring, and zero-trust AI intelligence.
             </p>
 
-            {/* Floating creative ContextGraph mini preview */}
-            <div className="rounded-2xl bg-surface/85 border border-border p-3.5 shadow-soft animate-float-slow">
-              <div className="text-[10px] uppercase tracking-[0.14em] text-ink-muted mb-2">
-                Evidence-Backed Signal Chain
-              </div>
-              <div className="flex items-center justify-between gap-1.5 text-[11px] font-mono">
-                <span className="rounded-lg bg-terracotta-soft text-terracotta-deep px-2.5 py-1 border border-terracotta/20">
-                  PR #42
-                </span>
-                <ArrowRight className="h-3.5 w-3.5 text-terracotta/70 shrink-0" />
-                <span className="rounded-lg bg-amberwarm-soft text-[#8C5B12] px-2.5 py-1 border border-amberwarm/25">
-                  PROJ-102
-                </span>
-                <ArrowRight className="h-3.5 w-3.5 text-sage/70 shrink-0" />
-                <span className="rounded-lg bg-sage-soft text-sage-deep px-2.5 py-1 border border-sage/20">
-                  #engineering
-                </span>
-              </div>
+            {/* 3D Orbital Intelligence Hub preview */}
+            <div className="rounded-2xl bg-surface/75 border border-border p-4 shadow-soft backdrop-blur-sm">
+              <OrbitalHub3D compact />
             </div>
           </div>
 
