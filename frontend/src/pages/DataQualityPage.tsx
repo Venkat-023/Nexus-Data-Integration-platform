@@ -1,7 +1,8 @@
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "../api/client";
-import { MetricCard, PageHeader, StateBox, StatusBadge } from "../components/ui";
+import { TrustRing } from "../components/motion";
+import { PageHeader, StateBox, StatusBadge } from "../components/ui";
 
 interface QualityOverview {
   formula: string;
@@ -22,6 +23,13 @@ interface QualityOverview {
   }>;
 }
 
+const METER_COLORS = [
+  "bg-terracotta",
+  "bg-indigoquiet",
+  "bg-sage",
+  "bg-amberwarm",
+];
+
 export const DataQualityPage: React.FC = () => {
   const { data, isLoading, error } = useQuery<QualityOverview>({
     queryKey: ["quality", "overview"],
@@ -39,26 +47,32 @@ export const DataQualityPage: React.FC = () => {
       <StateBox loading={isLoading} error={error as Error | null}>
         {data && (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <MetricCard
-                label="Overall Trust"
-                value={data.overall_trust_score !== null ? data.overall_trust_score.toFixed(1) : "N/A"}
-                accent="sage"
-              />
-              {data.providers.map((p) => (
-                <MetricCard
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="warm-card p-5 flex flex-col items-center justify-center animate-fade-up stagger-1">
+                <TrustRing score={data.overall_trust_score} size={126} label="Overall" />
+                <div className="text-xs font-medium text-ink-soft mt-2">Organisation Average</div>
+              </div>
+              {data.providers.map((p, idx) => (
+                <div
                   key={p.provider_connection_id}
-                  label={`${p.provider.toUpperCase()} Trust`}
-                  value={p.metric ? p.metric.trust_score.toFixed(1) : "N/A"}
-                  hint={p.display_name}
-                  accent={p.metric && p.metric.trust_score < 85 ? "amber" : "terracotta"}
-                />
+                  className={`warm-card p-5 flex flex-col items-center justify-center animate-fade-up stagger-${Math.min(idx + 2, 6)}`}
+                >
+                  <TrustRing
+                    score={p.metric ? p.metric.trust_score : null}
+                    size={116}
+                    label={p.provider.toUpperCase()}
+                  />
+                  <div className="text-xs font-medium text-ink-soft mt-2">{p.display_name}</div>
+                </div>
               ))}
             </div>
 
             <div className="space-y-3">
-              {data.providers.map((p) => (
-                <div key={p.provider_connection_id} className="warm-card p-5 space-y-3">
+              {data.providers.map((p, idx) => (
+                <div
+                  key={p.provider_connection_id}
+                  className={`warm-card p-5 space-y-4 animate-fade-up stagger-${Math.min(idx + 2, 6)}`}
+                >
                   <div className="flex items-center justify-between">
                     <div className="font-semibold text-ink capitalize">
                       {p.provider} — {p.display_name}
@@ -66,16 +80,24 @@ export const DataQualityPage: React.FC = () => {
                     <StatusBadge status={p.metric?.issues?.status ?? p.status} />
                   </div>
                   {p.metric && (
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs font-mono">
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
                       {[
-                        ["Freshness", p.metric.freshness_score],
-                        ["Completeness", p.metric.completeness_score],
-                        ["Validity", p.metric.validity_score],
-                        ["Uniqueness", p.metric.uniqueness_score],
-                      ].map(([label, score]) => (
-                        <div key={String(label)} className="rounded-xl bg-surface-elevated/70 border border-border px-3 py-2">
-                          <span className="text-ink-muted block text-[10px] uppercase">{label}</span>
-                          <span className="text-ink font-semibold text-sm">{score}</span>
+                        ["Freshness (30%)", p.metric.freshness_score],
+                        ["Completeness (25%)", p.metric.completeness_score],
+                        ["Validity (25%)", p.metric.validity_score],
+                        ["Uniqueness (20%)", p.metric.uniqueness_score],
+                      ].map(([label, score], mIdx) => (
+                        <div key={String(label)} className="space-y-1.5">
+                          <div className="flex items-center justify-between font-mono text-[11px]">
+                            <span className="text-ink-muted">{label}</span>
+                            <span className="font-semibold text-ink">{score}</span>
+                          </div>
+                          <div className="h-2 rounded-full bg-surface-elevated overflow-hidden">
+                            <div
+                              className={`h-full rounded-full animate-bar-grow ${METER_COLORS[mIdx]}`}
+                              style={{ width: `${Math.max(0, Math.min(100, Number(score)))}%` }}
+                            />
+                          </div>
                         </div>
                       ))}
                     </div>

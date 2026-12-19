@@ -50,7 +50,7 @@ export const AiCentrePage: React.FC = () => {
           e.preventDefault();
           submit(question);
         }}
-        className="warm-card p-3 flex gap-2.5 items-center"
+        className="warm-card p-3 flex gap-2.5 items-center animate-fade-up"
       >
         <Sparkles className="h-4 w-4 text-terracotta ml-2 shrink-0" />
         <input
@@ -66,13 +66,13 @@ export const AiCentrePage: React.FC = () => {
       </form>
 
       {templates?.items && (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 animate-fade-up stagger-1">
           {templates.items.map((t) => (
             <button
               key={t.template_id}
               type="button"
               onClick={() => submit(t.example_question)}
-              className="text-xs rounded-full border border-border bg-surface hover:bg-terracotta-soft hover:border-terracotta/30 hover:text-terracotta-deep text-ink-soft px-3.5 py-1.5 transition"
+              className="text-xs rounded-full border border-border bg-surface hover:bg-terracotta-soft hover:border-terracotta/30 hover:text-terracotta-deep hover:-translate-y-0.5 text-ink-soft px-3.5 py-1.5 transition-all"
             >
               {t.example_question}
             </button>
@@ -80,16 +80,29 @@ export const AiCentrePage: React.FC = () => {
         </div>
       )}
 
-      {res && (
-        <div className="warm-card p-6 space-y-4">
+      {queryMutation.isPending && (
+        <div className="warm-card p-6 space-y-3 animate-fade-up">
+          <div className="h-4 w-48 rounded-lg animate-shimmer-warm" />
+          <div className="h-3 w-full rounded-lg animate-shimmer-warm" />
+          <div className="h-24 w-full rounded-xl animate-shimmer-warm" />
+        </div>
+      )}
+
+      {!queryMutation.isPending && res && (
+        <div className="warm-card p-6 space-y-4 animate-fade-up">
           <div className="flex items-center justify-between gap-2">
             <div className="text-sm font-semibold text-ink">{res.title ?? "Query Result"}</div>
             <StatusBadge status={res.status} />
           </div>
           <p className="text-sm text-ink-soft">{res.answer}</p>
           {res.sources.length > 0 && (
-            <div className="text-[11px] font-mono text-ink-muted">
-              Sources: {res.sources.join(", ")} · Freshness: {res.data_freshness_at ?? "—"}
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-ink-muted">
+              {res.sources.map((src) => (
+                <span key={src} className="rounded-full bg-sage-soft text-sage-deep border border-sage/20 px-2.5 py-0.5">
+                  view: {src}
+                </span>
+              ))}
+              {res.execution_ms !== undefined && <span>{res.execution_ms} ms</span>}
             </div>
           )}
           {res.rows.length > 0 && (

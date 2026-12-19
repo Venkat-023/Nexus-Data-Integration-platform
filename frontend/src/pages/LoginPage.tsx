@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowUpRight, GitBranch, Layers, ShieldCheck, Sparkles, Terminal } from "lucide-react";
+import { ArrowRight, ArrowUpRight, GitBranch, Layers, ShieldCheck, Sparkles, Terminal } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { apiFetch } from "../api/client";
+import { LivePulse } from "../components/motion";
 
 interface AuthConfig {
   google_enabled: boolean;
@@ -46,37 +47,70 @@ export const LoginPage: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 lg:p-8">
-      <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 rounded-3xl border border-border bg-surface/90 backdrop-blur-md shadow-float overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center p-4 lg:p-8 relative overflow-hidden">
+      {/* Subtle drifting ambient warmth */}
+      <div className="pointer-events-none fixed -top-24 -left-24 h-96 w-96 rounded-full bg-terracotta/10 blur-3xl animate-aurora" />
+      <div
+        className="pointer-events-none fixed -bottom-28 -right-24 h-[28rem] w-[28rem] rounded-full bg-sage/10 blur-3xl animate-aurora"
+        style={{ animationDelay: "-6s" }}
+      />
+
+      <div className="relative w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 rounded-3xl border border-border bg-surface/90 backdrop-blur-md shadow-float overflow-hidden animate-fade-up">
         {/* Editorial warm hero panel */}
         <div className="lg:col-span-6 p-8 lg:p-11 flex flex-col justify-between bg-gradient-to-br from-[#F3E9DC] via-[#F8F1E7] to-[#E9F0EC] border-b lg:border-b-0 lg:border-r border-border">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-terracotta to-amberwarm flex items-center justify-center shadow-sm">
-              <Layers className="h-5 w-5 text-white" />
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-terracotta to-amberwarm flex items-center justify-center shadow-sm">
+                <Layers className="h-5 w-5 text-white" />
+              </div>
+              <div>
+                <span className="font-serif text-2xl tracking-tight text-ink">Nexus</span>
+                <p className="text-[10px] uppercase tracking-[0.18em] text-ink-muted">
+                  Unified Team Intelligence
+                </p>
+              </div>
             </div>
-            <div>
-              <span className="font-serif text-2xl tracking-tight text-ink">Nexus</span>
-              <p className="text-[10px] uppercase tracking-[0.18em] text-ink-muted">
-                Unified Team Intelligence
-              </p>
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-surface/80 border border-border px-2.5 py-1 text-[10px] font-mono text-sage-deep">
+              <LivePulse />
+              LIVE
             </div>
           </div>
 
-          <div className="my-10 space-y-5">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-surface/80 border border-border px-3 py-1 text-[11px] font-medium text-terracotta-deep">
+          <div className="my-8 space-y-5">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-surface/80 border border-border px-3 py-1 text-[11px] font-medium text-terracotta-deep animate-fade-up stagger-1">
               <Sparkles className="h-3 w-3" />
               GitHub · Jira · Slack unified cleanly
             </div>
-            <h1 className="font-serif text-4xl lg:text-5xl text-ink leading-[1.06] tracking-tight">
+            <h1 className="font-serif text-4xl lg:text-5xl text-ink leading-[1.06] tracking-tight animate-fade-up stagger-2">
               Calm clarity for <span className="italic text-terracotta">every team</span> signal.
             </h1>
-            <p className="text-sm text-ink-soft leading-relaxed max-w-md">
-              A tenant-isolated data intelligence platform connecting code, issues, and team
-              conversations with verifiable lineage, Data Trust scoring, and zero-trust AI queries.
+            <p className="text-sm text-ink-soft leading-relaxed max-w-md animate-fade-up stagger-3">
+              Connect code, issues, and team conversations with immutable lineage, Data Trust
+              scoring, and zero-trust AI intelligence.
             </p>
+
+            {/* Floating creative ContextGraph mini preview */}
+            <div className="rounded-2xl bg-surface/85 border border-border p-3.5 shadow-soft animate-float-slow">
+              <div className="text-[10px] uppercase tracking-[0.14em] text-ink-muted mb-2">
+                Evidence-Backed Signal Chain
+              </div>
+              <div className="flex items-center justify-between gap-1.5 text-[11px] font-mono">
+                <span className="rounded-lg bg-terracotta-soft text-terracotta-deep px-2.5 py-1 border border-terracotta/20">
+                  PR #42
+                </span>
+                <ArrowRight className="h-3.5 w-3.5 text-terracotta/70 shrink-0" />
+                <span className="rounded-lg bg-amberwarm-soft text-[#8C5B12] px-2.5 py-1 border border-amberwarm/25">
+                  PROJ-102
+                </span>
+                <ArrowRight className="h-3.5 w-3.5 text-sage/70 shrink-0" />
+                <span className="rounded-lg bg-sage-soft text-sage-deep px-2.5 py-1 border border-sage/20">
+                  #engineering
+                </span>
+              </div>
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 animate-fade-up stagger-4">
             <div className="rounded-2xl bg-surface/80 border border-border/90 p-3.5">
               <ShieldCheck className="h-4 w-4 text-sage mb-1.5" />
               <div className="text-xs font-semibold text-ink">PostgreSQL RLS</div>
@@ -92,7 +126,7 @@ export const LoginPage: React.FC = () => {
 
         {/* Sign-in action panel */}
         <div className="lg:col-span-6 p-8 lg:p-11 flex flex-col justify-center bg-surface">
-          <div className="mb-7">
+          <div className="mb-7 animate-fade-up stagger-1">
             <h2 className="font-serif text-3xl text-ink tracking-tight">Welcome back</h2>
             <p className="text-sm text-ink-soft mt-1">Sign in to access your authorised workspace.</p>
           </div>
@@ -103,7 +137,7 @@ export const LoginPage: React.FC = () => {
             </div>
           )}
 
-          <div className="space-y-2.5">
+          <div className="space-y-2.5 animate-fade-up stagger-2">
             <a href="/api/auth/login/google" className="warm-btn-primary w-full">
               Continue with Google
               <ArrowUpRight className="h-4 w-4 opacity-80" />
@@ -114,7 +148,7 @@ export const LoginPage: React.FC = () => {
           </div>
 
           {authConfig?.dev_auth_enabled ? (
-            <div className="mt-7 pt-6 border-t border-border space-y-2.5">
+            <div className="mt-7 pt-6 border-t border-border space-y-2.5 animate-fade-up stagger-3">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-amberwarm">
                 <Terminal className="h-3.5 w-3.5" />
                 <span>Local Dev Quick Sign-In</span>
@@ -126,7 +160,7 @@ export const LoginPage: React.FC = () => {
                     type="button"
                     disabled={devLoginMutation.isPending}
                     onClick={() => devLoginMutation.mutate(acct)}
-                    className="w-full flex items-center justify-between rounded-xl border border-border bg-surface-elevated/60 hover:bg-terracotta-soft/60 hover:border-terracotta/30 px-3.5 py-2 text-xs text-ink transition-all"
+                    className="w-full flex items-center justify-between rounded-xl border border-border bg-surface-elevated/60 hover:bg-terracotta-soft/60 hover:border-terracotta/30 hover:translate-x-1 px-3.5 py-2 text-xs text-ink transition-all duration-150"
                   >
                     <span className="font-medium">{acct.label}</span>
                     <span className="font-mono text-[11px] text-ink-muted">{acct.email}</span>
